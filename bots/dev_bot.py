@@ -296,7 +296,7 @@ def _build_block_dag(block: List[Instruction]) -> Tuple[Dict[int, Set[int]], Dic
                 has_dep = True
 
             # Control instruction must remain at end of block
-            elif iv.is_control:
+            elif iv.is_control or iu.is_control:
                 has_dep = True
 
             if has_dep and v not in adj[u]:
@@ -329,7 +329,11 @@ def _score_schedule(schedule: List[int], block: List[Instruction]) -> Tuple[int,
 
         if k >= 2:
             prev2 = block[schedule[k - 2]]
-            if prev2.writes_register and prev2.dest in curr.sources:
+            if (
+                prev2.writes_register
+                and prev2.dest in curr.sources
+                and not (prev1.writes_register and prev1.dest == prev2.dest)
+            ):
                 raw_stalls_no_fwd += 1
 
     displacement = sum(abs(schedule[i] - i) for i in range(len(schedule))) * 0.001

@@ -191,8 +191,9 @@ def render_bots_panel(loaded: Optional[dict]) -> None:
 
                 if st.button("📥 Apply Optimized Code to Visualizer", key="apply_opt_code"):
                     st.session_state["code_input"] = opt_code
+                    st.session_state["engine_result"] = None
                     st.session_state["loaded"] = None
-                    st.success("Optimized code applied to visualizer! Click 'Load Instructions' above to simulate it.")
+                    st.success("Optimized code applied to visualizer! Switch to the 🚀 Simulator tab to inspect or run it.")
                     st.rerun()
 
         st.divider()
@@ -228,8 +229,9 @@ def render_bots_panel(loaded: Optional[dict]) -> None:
                 else:
                     st.session_state["init_mem"] = ""
                     st.session_state["init_regs"] = ""
+                st.session_state["engine_result"] = None
                 st.session_state["loaded"] = None
-                st.success(f"Synthesized '{selected_label}' copied to visualizer input! Click 'Load Instructions' above to simulate.")
+                st.success(f"Synthesized '{selected_label}' copied to visualizer input! Switch to 🚀 Simulator tab to inspect or run it.")
                 st.rerun()
 
     # =========================================================================
@@ -338,6 +340,7 @@ def render_bots_panel(loaded: Optional[dict]) -> None:
             st.code(collab["opt_code"], language="asm")
             if st.button("📥 Apply Collaborative Optimization to Visualizer", key="collab_apply_btn"):
                 st.session_state["code_input"] = collab["opt_code"]
+                st.session_state["engine_result"] = None
                 st.session_state["loaded"] = None
-                st.success("Optimized code applied! Click 'Load Instructions' above to simulate it.")
+                st.success("Optimized code applied! Switch to the 🚀 Simulator tab to inspect or run it.")
                 st.rerun()

@@ -168,7 +168,7 @@ def explain_cycle(result: SimulationResult, cycle_num: int) -> CycleExplanation:
             next_stage = STAGES[stage_idx + 1]
             curr_instr = snapshot.stages[stage]
             next_instr = next_snap.stages[next_stage]
-            if curr_instr not in ("—", "bubble (stall)", "bubble (flushed)") and curr_instr == next_instr:
+            if not curr_instr.startswith("bubble") and curr_instr != "—" and curr_instr == next_instr:
                 advancing.append(f"'{curr_instr}' advances to {next_stage}")
         if advancing:
             next_preview = "In Cycle " + str(cycle_num + 1) + ": " + ", ".join(advancing[:3])

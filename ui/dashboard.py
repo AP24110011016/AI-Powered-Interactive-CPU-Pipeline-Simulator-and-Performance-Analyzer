@@ -123,6 +123,10 @@ def _card(stage: str, title: str, body: str, desc: str = "", css_class: str = ""
 # =========================================================================== Cycle Navigation Controls
 def _render_cycle_controls(total_cycles: int) -> int:
     """Step controls that only modify cycle_view in session state without re-running simulation."""
+    if total_cycles <= 0:
+        st.caption("No cycles executed.")
+        return 1
+
     current = int(st.session_state.get("cycle_view", 1))
     current = max(1, min(current, total_cycles))
     st.session_state["cycle_view"] = current
@@ -250,7 +254,7 @@ def _render_simulator_tab(engine: Optional[EngineResult]) -> None:
 
 # =========================================================================== Section 2: Pipeline View
 def _render_pipeline_tab(engine: EngineResult) -> None:
-    if not engine.ok or not engine.primary:
+    if not engine.ok or not engine.primary or engine.primary.total_cycles == 0:
         st.info("Load and run a valid assembly program to view the pipeline execution.")
         return
 
@@ -454,6 +458,10 @@ def _render_state_tab(engine: EngineResult) -> None:
         return
 
     primary = engine.primary
+    if not primary.cycles:
+        st.info("No cycle data recorded.")
+        return
+
     view_cycle = int(st.session_state.get("cycle_view", 1))
     view_cycle = max(1, min(view_cycle, primary.total_cycles))
     snapshot = primary.cycles[view_cycle - 1]
@@ -495,16 +503,19 @@ def _render_compare_tab(engine: EngineResult) -> None:
     st.subheader("Side-by-Side Mode Comparison")
     st.markdown("Compare execution behavior with **Forwarding ON** vs **Forwarding OFF**.")
 
+    cpi_on = f"{engine.metrics_on.cpi:.2f}" if engine.metrics_on.cpi is not None else "n/a"
+    cpi_off = f"{engine.metrics_off.cpi:.2f}" if engine.metrics_off.cpi is not None else "n/a"
+
     col1, col2 = st.columns(2)
     with col1:
         st.markdown("### ⚡ Forwarding ON")
-        st.caption(f"Total cycles: {engine.on.total_cycles} · CPI: {engine.metrics_on.cpi:.2f}")
+        st.caption(f"Total cycles: {engine.on.total_cycles} · CPI: {cpi_on}")
         fig_on = charts.timing_diagram(engine.on, title="Forwarding ON")
         show_chart(fig_on, key="compare_fig_on")
 
     with col2:
         st.markdown("### 🛑 Forwarding OFF")
-        st.caption(f"Total cycles: {engine.off.total_cycles} · CPI: {engine.metrics_off.cpi:.2f}")
+        st.caption(f"Total cycles: {engine.off.total_cycles} · CPI: {cpi_off}")
         fig_off = charts.timing_diagram(engine.off, title="Forwarding OFF")
         show_chart(fig_off, key="compare_fig_off")
 
