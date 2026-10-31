@@ -12,6 +12,7 @@ from typing import Dict, List, Optional, Tuple
 
 import streamlit as st
 
+from simulator.analytics import PipelineAnalyticsReport, build_analytics_report
 from simulator.forwarding import find_forwarding_source
 from simulator.hazards import RawHazard, find_control_instructions, find_raw_hazards
 from simulator.metrics import PerformanceMetrics, compute_metrics
@@ -41,6 +42,10 @@ class EngineResult:
     metrics_primary: Optional[PerformanceMetrics] = None
     metrics_on: Optional[PerformanceMetrics] = None
     metrics_off: Optional[PerformanceMetrics] = None
+
+    analytics_primary: Optional[PipelineAnalyticsReport] = None
+    analytics_on: Optional[PipelineAnalyticsReport] = None
+    analytics_off: Optional[PipelineAnalyticsReport] = None
 
     raw_hazards: List[RawHazard] = field(default_factory=list)
     control_instructions: List[Instruction] = field(default_factory=list)
@@ -88,10 +93,14 @@ def run_pipeline_engine(
     # 3. Reference CPU execution
     ref_res = run_reference(program, registers, memory, max_steps=config.max_cycles)
 
-    # 4. Metrics
+    # 4. Metrics & Detailed Analytics
     met_on = compute_metrics(res_on)
     met_off = compute_metrics(res_off)
     met_primary = met_on if config.forwarding else met_off
+
+    analytics_on = build_analytics_report(res_on, reference_off_result=res_off)
+    analytics_off = build_analytics_report(res_off, reference_off_result=None)
+    analytics_primary = analytics_on if config.forwarding else analytics_off
 
     # 5. Static hazard analysis
     raw_hazards = find_raw_hazards(program, config.reg_write_first_half)
@@ -112,6 +121,9 @@ def run_pipeline_engine(
         metrics_primary=met_primary,
         metrics_on=met_on,
         metrics_off=met_off,
+        analytics_primary=analytics_primary,
+        analytics_on=analytics_on,
+        analytics_off=analytics_off,
         raw_hazards=raw_hazards,
         control_instructions=control_instrs,
     )

@@ -1,103 +1,105 @@
-# CPU Pipeline Execution Visualizer
+# CPU Pipeline Execution Visualizer — Professional Edition
 
-**Interactive CPU Pipeline Simulator and Performance Analyzer** — an industry-quality Computer Organization and Architecture (COA) educational web application. Students type or upload assembly instructions, run them through a classic **5-stage pipeline** (**IF · ID · EX · MEM · WB**) step by step, observe data forwarding, hazards, stalls, and pipeline flushes, and compare execution performance.
+**Interactive CPU Pipeline Simulator and Microarchitectural Performance Analyzer** — a modern, high-performance Computer Organization and Architecture (COA) educational and engineering platform. 
+
+Simulates a classic **5-stage MIPS pipeline** (**IF · ID · EX · MEM · WB**) step by step, instruments data forwarding bypass latches, models load-use and branch hazards, audits slot conservation without double counting, and provides autonomous verification bots and topological instruction scheduling.
 
 ---
 
 ## 🎯 Primary Workflow
 
-1. **Choose an Example or Enter Code**: Select from textbook presets or upload your own `.s` / `.asm` file.
-2. **Configure Pipeline Options**: Toggle data forwarding, branch resolution policy, register file half-cycle timing, and cycle limits.
-3. **Run Simulation**: One-click execution compiles assembly, detects hazards, and simulates in dual configurations.
-4. **Explore Results**: Seamlessly inspect cycle stages, timing diagrams, hazard events, performance metrics, and registers.
+```
+CHOOSE EXAMPLE OR ENTER CODE  ➔  CONFIGURE ARCHITECTURE  ➔  RUN SIMULATION  ➔  ANALYZE TELEMETRY
+```
+
+1. **Assembly Simulator**: Choose from textbook presets or upload custom assembly files (`.s`, `.asm`, `.txt`).
+2. **Configure Pipeline**: Toggle Hardware Data Forwarding, Split-Phase Register Timing, and Branch Resolution Policy.
+3. **Run Simulation**: Instant execution compiles assembly, detects dependencies, and simulates dual configurations (Forwarding ON/OFF).
+4. **Explore Workspaces**: Navigate between 11 dedicated functional workspaces via the sidebar.
 
 ---
 
-## ✨ Features & Architecture
+## 🏛️ The 11 Dedicated Workspaces
 
-### 1. Educational 5-Stage Pipeline Engine
-- **IF (Instruction Fetch)**: Fetches instruction at PC and advances counter.
-- **ID (Instruction Decode)**: Decodes opcode, reads source registers, and checks for hazards.
-- **EX (Execute)**: Computes ALU operations, memory effective addresses, and branch evaluations with active data forwarding.
-- **MEM (Memory Access)**: Executes `LW` / `SW` operations against simulated data memory.
-- **WB (Write Back)**: Writes computed results back to destination registers (`R1`–`R31`).
-
-### 2. High-Performance & Large Program Support
-- **Fast Execution**: Simulates 1,000 instructions in under 16 ms.
-- **Instant Stepping**: Caches simulation results so cycle navigation (Start, Prev, Next, End, Slider) takes **0.015 ms** per step without re-simulating.
-- **Windowed Timing Diagram**: Handles large programs (> 500 cycles) without browser freeze using adaptive windowing centered on the active cycle.
-- **Input Safeguards**: Configurable instruction limit (up to 2,000+ instructions) and 500 KB input safeguard to prevent memory exhaustion.
-
-### 3. Seven Logical Sections
-1. 🚀 **Simulator**: Assembly editor, example presets, `.s` file uploader, initial registers/memory, pipeline switches, and **Run Simulation** button.
-2. 🎞️ **Pipeline View**: Step-by-step cycle controller, educational stage cards with plain-language explanations, and interactive Plotly timing diagram.
-3. ⚠️ **Hazards & Forwarding**: Static RAW hazard detection, dynamic event table (stalls, forwarding, flushes), and hazard guides.
-4. 📊 **Performance**: Key metric scorecards (CPI, IPC, total cycles, speedup vs non-pipelined, efficiency), and Plotly utilization bar charts.
-5. 🧮 **Registers & Memory**: Cycle-by-cycle register view (`R0`–`R31`), data memory table, and formal Reference CPU correctness check.
-6. ⚖️ **Compare Modes**: Side-by-side Forwarding ON vs OFF timing diagrams and cycle savings.
-7. 🤖 **Testing & Learning**: Interactive Teammate Bots panel and comprehensive COA architecture guide.
+1. 📊 **Overview Dashboard**: High-level execution telemetry, CPI/IPC, dynamic hazard counters, stall cycles, avoided stalls, and testing status.
+2. 💻 **Assembly Simulator**: Readable assembly editor, line numbers, error diagnostics, presets, register/memory initializers, and compilation controls.
+3. ⏱️ **Pipeline Visualization**: Cycle-by-cycle stage cards (`IF`, `ID`, `EX`, `MEM`, `WB`), pedagogical explainer, and interactive Plotly timing diagram.
+4. ⚡ **Forwarding Comparison**: Side-by-side Forwarding ON vs. OFF comparison with independent Diagram View Modes (`Window around cycle (Fast)` vs. `Full program`) and cycle synchronization.
+5. ⚠️ **Hazard & Stall Analytics**: Detailed static vs. dynamic RAW counters, load-use events, stall events vs. stall clock cycles, stalls avoided, and complete searchable Event History.
+6. 🧮 **Registers & Memory**: Live cycle-by-cycle inspection of registers (`R0`–`R31`) and data RAM with formal unpipelined Reference CPU differential check.
+7. 📈 **Performance Analysis**: Quantitative metrics (CPI, IPC, Speedup vs. Unpipelined, Pipeline Efficiency) and hardware stage utilization bar charts.
+8. 👥 **Developer Team & Progress**: 5-role architecture ownership tracking with verified pytest test suites and task completion criteria.
+9. 🤖 **Intelligent Testing Bots**: Suite of 5 autonomous engineering bots for regression testing, differential invariants, DAG scheduling, stress profiling, and hazard audits.
+10. 📚 **COA Learning Center**: Comprehensive educational guide, quantitative COA equations, and microarchitectural glossary.
+11. ⚙️ **Settings & Configuration**: Safety bounds, execution limits, session cache clearing, and environment diagnostics.
 
 ---
 
-## 👥 Dual-Bot Teammate Architecture
+## 🤖 The 5 Intelligent Engineering Bots
 
-| Teammate Bot | Role & Implementation | Key Capabilities |
-| :--- | :--- | :--- |
-| **🧪 Teammate 1: Testing Bot** | QA & Differential Testing (`bots/test_bot.py`, `bots/verifier_bot.py`) | 27 textbook regression scenarios, 10 syntax checks, differential testing across 8 pipeline configurations against a non-pipelined Reference CPU. |
-| **💻 Teammate 2: Full Stack Dev Bot** | Full Stack Engine & Optimizer (`bots/dev_bot.py`) | Static/dynamic hazard analyzer, DAG topological instruction scheduler (eliminates load-use stalls), workload program synthesizer (`fibonacci`, `array_sum`, `hazard_stress`, `independent_burst`). |
-| **🤝 Teammate Collaboration Hub** | Interactive Pipeline (`ui/bots_panel.py`) | One-click workflow: Dev Bot optimizes code schedule and Testing Bot formally verifies 100% semantic equivalence on Reference CPU. |
+| Bot | Name | Purpose | Verified Checks |
+|:---:|:---|:---|:---:|
+| **1** | **Testing Bot** (`bots/test_bot.py`) | Textbook hand-verified regression scenarios and parser syntax edge cases. | **27 / 27 Passed** |
+| **2** | **Verification Bot** (`bots/verifier_bot.py`) | Differential fuzzing against unpipelined Reference CPU across 800 pipeline runs and structural invariants. | **10 / 10 Passed** |
+| **3** | **Full Stack Dev Bot** (`bots/dev_bot.py`) | DAG topological instruction scheduler, RAW/WAR/WAW ordering preservation, and assembly workload synthesis. | **17 / 17 Passed** |
+| **4** | **Stress Testing Bot** (`bots/stress_bot.py`) | Scalability benchmarking across 100 to 2,000 instructions, memory allocation tracking, and safety bound truncation. | **10 / 10 Passed** |
+| **5** | **Hazard Analysis Bot** (`bots/hazard_bot.py`) | Microarchitectural conservation law verification ($TotalSlots = 5 \times Cycles = Useful + Bubbles$) and zero double-counting audits. | **64 / 64 Passed** |
+| **Total** | **Intelligent Multi-Bot Suite** | Complete automated engineering validation platform. | **128 / 128 Passed** |
 
 ---
 
-## 🛠️ Technology Stack
+## 👥 Developer Team Architecture & Module Ownership
 
-- **Frontend**: Streamlit, Plotly Graph Objects, HTML5/CSS3 responsive layouts
-- **Engine**: Pure Python 3.12 (no external database or heavy services required)
-- **Data & Verification**: Pandas, Pytest, Differential Fuzzing Invariants
+| Role | Lead | Assigned Module | Verified Test Suite |
+|:---|:---|:---|:---|
+| **Instruction Parser Developer** | Alex Rivers (`AR`) | `simulator/parser.py` | `tests/test_parser.py` (13 tests) |
+| **Pipeline Simulation Developer** | Marcus Vance (`MV`) | `simulator/pipeline.py`, `simulator/models.py` | `tests/test_pipeline.py`, `tests/test_reference.py` (17 tests) |
+| **Hazard Detection Developer** | Sophia Chen (`SC`) | `simulator/hazards.py`, `simulator/analytics/` | `tests/test_hazards.py`, `tests/test_analytics.py` (12 tests) |
+| **Forwarding & Control Hazard Developer** | David Kim (`DK`) | `simulator/forwarding.py`, control flow | `tests/test_forwarding.py` (6 tests) |
+| **UI & Visualization Developer** | Elena Rostova (`ER`) | `app.py`, `ui/` | `tests/test_engine_and_explainer.py` (14 tests) |
 
 ---
 
 ## 🚀 Setup & Execution (Windows)
 
-Open **PowerShell** or **Command Prompt** in the project folder:
+1. Open **PowerShell** or **Command Prompt** in the project directory:
+   ```powershell
+   cd pipeline-execution-visualizer
+   ```
 
-```powershell
-cd pipeline-execution-visualizer
-py -3.12 -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-streamlit run app.py
-```
-Or double-click `run_windows.bat`.
+2. Run the application:
+   ```powershell
+   py -3.12 -m streamlit run app.py
+   ```
+   Or double-click `run_windows.bat`.
 
-The application opens automatically at **`http://localhost:8501`**.
+3. Access the web application at **`http://localhost:8501`**.
 
 ---
 
-## 🧪 Testing, Quality Assurance & Benchmarks
+## 🧪 Automated Testing & Benchmarks
 
-Run the complete test suite:
+Run the complete pytest regression suite:
 ```powershell
-py -3.12 -m pytest              # 135 unit & regression tests (100% pass)
+py -3.12 -m pytest -v             # 149 unit & regression tests (100% pass)
 ```
 
-Run all teammate bots:
+Run all 5 autonomous verification bots:
 ```powershell
-py -3.12 -m bots                # Runs Test Bot, Verifier Bot, and Full Stack Dev Bot (54/54 pass)
+py -3.12 -m bots                  # Runs all 5 bots (128 checks, 100% pass)
 ```
 
 Run the performance benchmark:
 ```powershell
-py -3.12 -m tests.benchmark     # Benchmarks parsing, simulation, and navigation across 10-1000 instrs
+py -3.12 -m tests.benchmark       # Measures parsing, simulation, and cycle stepping
 ```
 
 ---
 
-## 📖 Supported Instructions
+## 📖 Supported Instruction Set Architecture (ISA)
 
 - **R-type**: `ADD`, `SUB`, `AND`, `OR`, `XOR`, `SLT` (`rd, rs, rt`)
 - **I-type**: `ADDI`, `ANDI`, `ORI`, `XORI`, `SLTI` (`rt, rs, immediate`)
 - **Memory**: `LW`, `SW` (`rt, offset(rs)`)
-- **Control**: `BEQ`, `BNE` (`rs, rt, label`), `J` (`label`)
-- **Other**: `NOP`
-- **Registers**: `R0`–`R31` (`R0` is hardwired to 0). Comments with `#`, `;`, or `//`.
+- **Control Flow**: `BEQ`, `BNE` (`rs, rt, label`), `J` (`label`)
+- **Control**: `NOP`

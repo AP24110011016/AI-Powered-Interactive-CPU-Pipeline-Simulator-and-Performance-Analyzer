@@ -1,15 +1,9 @@
-"""`python -m bots` runs both teammate bots (Testing Bot & Full Stack Dev Bot) and prints their reports."""
+"""`python -m bots` runs the complete 5-bot intelligent engineering verification suite."""
 
-from bots.dev_bot import run_dev_bot
-from bots.test_bot import run_test_bot
-from bots.verifier_bot import run_verifier_bot
+from bots.bot_runner import run_all_bots
 
 if __name__ == "__main__":
-    reports = [
-        run_test_bot(),
-        run_verifier_bot(programs=100, seed=1),
-        run_dev_bot(),
-    ]
+    reports = run_all_bots()
     for item in reports:
         print(item.to_text())
         print("\n" + "=" * 70 + "\n")
