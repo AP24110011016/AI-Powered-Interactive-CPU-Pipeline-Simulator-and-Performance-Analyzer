@@ -38,38 +38,57 @@ def render_pipeline_view(engine: Optional[EngineResult]) -> None:
 
     # Cycle Navigation Controls
     total_cycles = primary.total_cycles
+
+    # Initialize cycle_view safely
+    if "cycle_view" not in st.session_state:
+        st.session_state["cycle_view"] = 1
+
     current_cycle = int(st.session_state.get("cycle_view", 1))
     current_cycle = max(1, min(current_cycle, total_cycles))
+    st.session_state["cycle_view"] = current_cycle
 
-    def _sync_slider():
-        st.session_state["cycle_view"] = st.session_state.get("slider_cycle", 1)
+    # Synchronize slider_cycle with cycle_view before widget rendering
+    if "slider_cycle" not in st.session_state or st.session_state["slider_cycle"] != current_cycle:
+        st.session_state["slider_cycle"] = current_cycle
+
+    def _prev_step() -> None:
+        val = max(1, int(st.session_state.get("cycle_view", 1)) - 1)
+        st.session_state["cycle_view"] = val
+        st.session_state["slider_cycle"] = val
+
+    def _next_step() -> None:
+        val = min(total_cycles, int(st.session_state.get("cycle_view", 1)) + 1)
+        st.session_state["cycle_view"] = val
+        st.session_state["slider_cycle"] = val
+
+    def _reset_step() -> None:
+        st.session_state["cycle_view"] = 1
+        st.session_state["slider_cycle"] = 1
+
+    def _slider_step() -> None:
+        val = int(st.session_state.get("slider_cycle", 1))
+        st.session_state["cycle_view"] = max(1, min(val, total_cycles))
 
     c_prev, c_slider, c_next, c_reset = st.columns([1, 4, 1, 1])
     with c_prev:
-        if st.button("◀ Prev Cycle", disabled=(current_cycle <= 1), use_container_width=True):
-            st.session_state["cycle_view"] = max(1, current_cycle - 1)
-            st.rerun()
+        st.button("◀ Prev Cycle", on_click=_prev_step, disabled=(current_cycle <= 1), use_container_width=True)
     with c_slider:
-        selected_cycle = st.slider(
+        st.slider(
             "Clock Cycle",
             min_value=1,
             max_value=total_cycles,
-            value=current_cycle,
             key="slider_cycle",
-            on_change=_sync_slider,
+            on_change=_slider_step,
             label_visibility="collapsed",
         )
-        current_cycle = selected_cycle
-        st.session_state["cycle_view"] = current_cycle
-
     with c_next:
-        if st.button("Next Cycle ▶", disabled=(current_cycle >= total_cycles), use_container_width=True):
-            st.session_state["cycle_view"] = min(total_cycles, current_cycle + 1)
-            st.rerun()
+        st.button("Next Cycle ▶", on_click=_next_step, disabled=(current_cycle >= total_cycles), use_container_width=True)
     with c_reset:
-        if st.button("Reset (C1)", use_container_width=True):
-            st.session_state["cycle_view"] = 1
-            st.rerun()
+        st.button("Reset (C1)", on_click=_reset_step, use_container_width=True)
+
+    # Re-read active cycle after potential callback execution
+    current_cycle = int(st.session_state.get("cycle_view", 1))
+    current_cycle = max(1, min(current_cycle, total_cycles))
 
     st.markdown(
         f"<div style='text-align:center; font-weight:800; font-size:1.05rem; color:#00F2FE; margin-bottom:0.75rem;'>"
@@ -107,23 +126,41 @@ def render_pipeline_view(engine: Optional[EngineResult]) -> None:
                 unsafe_allow_html=True,
             )
 
-    # Pedagogical Explainer
+    # Pedagogical Explainer Glass Card (Always visible, high-contrast clarity)
     exp = explain_cycle(primary, current_cycle)
-    with st.expander(f"🔍 Pedagogical Analysis for Cycle {current_cycle}", expanded=True):
-        c_exp1, c_exp2 = st.columns(2)
-        with c_exp1:
-            st.markdown(f"**Stage Execution Status**: {exp.simple_summary}")
-            if exp.hazard_summary:
-                st.markdown(f"⚠️ **Hazard Active**: {exp.hazard_summary}")
-            else:
-                st.markdown("✅ **Hazards**: No pipeline stalls active in this cycle.")
-        with c_exp2:
-            if exp.forwarding_summary:
-                st.markdown(f"⚡ **Hardware Bypass**: {exp.forwarding_summary}")
-            if exp.next_cycle_preview:
-                st.markdown(f"🔮 **Next Cycle Preview**: {exp.next_cycle_preview}")
-            if exp.state_changes:
-                st.markdown(f"💾 **State Writes**: {', '.join(exp.state_changes)}")
+    haz_text = f"<span style='color:#FF1744;'>{html.escape(exp.hazard_summary)}</span>" if exp.hazard_summary else "<span style='color:#00FF87;'>No pipeline stalls active in this cycle.</span>"
+    fwd_text = f"<span style='color:#00FF87;'>{html.escape(exp.forwarding_summary)}</span>" if exp.forwarding_summary else "<span style='color:#94A3B8;'>No hardware bypass active.</span>"
+    state_text = f"<div style='margin-top:0.35rem;'><b>State Writes:</b> {html.escape(', '.join(exp.state_changes))}</div>" if exp.state_changes else ""
+    preview_text = html.escape(exp.next_cycle_preview or "Pipeline advances.")
+
+    st.markdown(
+        f"""
+        <div style="background: rgba(22, 17, 44, 0.75); border: 1px solid rgba(255, 255, 255, 0.14); border-left: 4.5px solid #00F2FE; border-radius: 12px; padding: 1.0rem 1.35rem; margin-top: 0.9rem; margin-bottom: 1.25rem; box-shadow: 0 8px 24px rgba(0,0,0,0.4), 0 0 15px rgba(0,242,254,0.12);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.4rem;">
+                <div style="font-size: 0.82rem; font-weight: 800; color: #00F2FE; text-transform: uppercase; letter-spacing: 0.06em;">
+                    🔍 Pedagogical Cycle Explanation · Clock Cycle {current_cycle}
+                </div>
+                <div style="font-size: 0.78rem; background: rgba(0,242,254,0.15); color: #00F2FE; border: 1px solid rgba(0,242,254,0.3); border-radius: 6px; padding: 0.15rem 0.6rem; font-weight:700;">
+                    Stage Diagnostics
+                </div>
+            </div>
+            <div style="font-size: 0.95rem; font-weight: 600; color: #F8FAFC; margin-bottom: 0.6rem;">
+                {html.escape(exp.simple_summary)}
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.86rem; color: #CBD5E1; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.6rem;">
+                <div>
+                    <div><b>Hazard Status:</b> {haz_text}</div>
+                    {state_text}
+                </div>
+                <div>
+                    <div><b>Hardware Bypass:</b> {fwd_text}</div>
+                    <div style="margin-top:0.35rem;"><b>Next Cycle Preview:</b> <span style="color:#D946EF;">{preview_text}</span></div>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     # Interactive Timing Diagram
     st.markdown("### 📊 Pipeline Timing Diagram")
@@ -147,8 +184,8 @@ def render_pipeline_view(engine: Optional[EngineResult]) -> None:
 
     fig = charts.timing_diagram(
         primary,
-        title=f"Pipeline Timing Diagram (Cycle {current_cycle})",
+        title=f"Pipeline Timing Diagram (Clock Cycle {current_cycle} of {total_cycles})",
         highlight_cycle=current_cycle,
         cycle_window=window,
     )
-    show_chart(fig, key="pipe_view_fig")
+    show_chart(fig, key=f"pipe_view_fig_{current_cycle}_{diag_mode}")

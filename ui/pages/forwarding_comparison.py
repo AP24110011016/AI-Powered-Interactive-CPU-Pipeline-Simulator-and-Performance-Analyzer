@@ -124,7 +124,7 @@ def render_forwarding_comparison(engine: Optional[EngineResult]) -> None:
             highlight_cycle=cycle_on,
             cycle_window=window_on,
         )
-        show_chart(fig_on, key="comp_fig_on")
+        show_chart(fig_on, key=f"comp_fig_on_{cycle_on}_{mode_on}")
 
     # ---------------- Side B: Forwarding OFF
     with col_off:
@@ -165,4 +165,4 @@ def render_forwarding_comparison(engine: Optional[EngineResult]) -> None:
             highlight_cycle=cycle_off,
             cycle_window=window_off,
         )
-        show_chart(fig_off, key="comp_fig_off")
+        show_chart(fig_off, key=f"comp_fig_off_{cycle_off}_{mode_off}")
