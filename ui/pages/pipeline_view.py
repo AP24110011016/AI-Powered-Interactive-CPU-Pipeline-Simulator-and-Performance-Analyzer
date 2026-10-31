@@ -108,20 +108,22 @@ def render_pipeline_view(engine: Optional[EngineResult]) -> None:
             )
 
     # Pedagogical Explainer
-    exp = explain_cycle(snapshot, primary.config, primary)
+    exp = explain_cycle(primary, current_cycle)
     with st.expander(f"🔍 Pedagogical Analysis for Cycle {current_cycle}", expanded=True):
         c_exp1, c_exp2 = st.columns(2)
         with c_exp1:
-            st.markdown(f"**Stage Execution Status**: {exp.stage_summary}")
-            if exp.hazard_explanation:
-                st.markdown(f"⚠️ **Hazard Active**: {exp.hazard_explanation}")
+            st.markdown(f"**Stage Execution Status**: {exp.simple_summary}")
+            if exp.hazard_summary:
+                st.markdown(f"⚠️ **Hazard Active**: {exp.hazard_summary}")
             else:
                 st.markdown("✅ **Hazards**: No pipeline stalls active in this cycle.")
         with c_exp2:
-            if exp.forwarding_explanation:
-                st.markdown(f"⚡ **Hardware Bypass**: {exp.forwarding_explanation}")
+            if exp.forwarding_summary:
+                st.markdown(f"⚡ **Hardware Bypass**: {exp.forwarding_summary}")
             if exp.next_cycle_preview:
                 st.markdown(f"🔮 **Next Cycle Preview**: {exp.next_cycle_preview}")
+            if exp.state_changes:
+                st.markdown(f"💾 **State Writes**: {', '.join(exp.state_changes)}")
 
     # Interactive Timing Diagram
     st.markdown("### 📊 Pipeline Timing Diagram")

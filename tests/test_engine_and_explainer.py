@@ -69,3 +69,18 @@ def test_explainer_handles_out_of_range():
     exp_invalid = explain_cycle(res, 999)
     assert exp_invalid.stages == {}
     assert "No simulation data" in exp_invalid.simple_summary
+
+
+def test_pipeline_view_explainer_integration():
+    """Verify that all cycles in a complex program generate valid explainer objects without error."""
+    code = "ADDI R1, R0, 10\nloop: ADDI R1, R1, -1\nBNE R1, R0, loop"
+    engine = run_pipeline_engine(code, "", "", PipelineConfig())
+    assert engine.ok
+    primary = engine.primary
+
+    for cycle in range(1, primary.total_cycles + 1):
+        exp = explain_cycle(primary, cycle)
+        assert exp.cycle == cycle
+        assert exp.simple_summary != ""
+        assert isinstance(exp.stages, dict)
+
