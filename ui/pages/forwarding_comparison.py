@@ -39,8 +39,8 @@ def render_forwarding_comparison(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Execution Cycles</div>
-                <div class="metric-value">{res_on.total_cycles} <span style="font-size:0.9rem; color:#94A3B8;">vs {res_off.total_cycles}</span></div>
-                <div class="metric-sub" style="color:#34D399;">Saved: {saved_cycles} cycles ({speedup_pct:.1f}% faster)</div>
+                <div class="metric-value" style="color:#00F2FE;">{res_on.total_cycles} <span style="font-size:0.95rem; color:#94A3B8;">vs {res_off.total_cycles}</span></div>
+                <div class="metric-sub" style="color:#00FF87;">Saved: {saved_cycles} cycles ({speedup_pct:.1f}% faster)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -50,8 +50,8 @@ def render_forwarding_comparison(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Data Stall Cycles</div>
-                <div class="metric-value">{met_on.data_stall_cycles} <span style="font-size:0.9rem; color:#94A3B8;">vs {met_off.data_stall_cycles}</span></div>
-                <div class="metric-sub" style="color:#34D399;">Eliminated: {stall_reduction} stalls</div>
+                <div class="metric-value" style="color:#FF1744;">{met_on.data_stall_cycles} <span style="font-size:0.95rem; color:#94A3B8;">vs {met_off.data_stall_cycles}</span></div>
+                <div class="metric-sub" style="color:#00FF87;">Eliminated: {stall_reduction} stalls</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -63,7 +63,7 @@ def render_forwarding_comparison(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">CPI Comparison</div>
-                <div class="metric-value">{cpi_on} <span style="font-size:0.9rem; color:#94A3B8;">vs {cpi_off}</span></div>
+                <div class="metric-value" style="color:#B026FF;">{cpi_on} <span style="font-size:0.95rem; color:#94A3B8;">vs {cpi_off}</span></div>
                 <div class="metric-sub">Lower is better</div>
             </div>
             """,
@@ -74,7 +74,7 @@ def render_forwarding_comparison(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Forwarding Events</div>
-                <div class="metric-value">{met_on.forwarding_events} <span style="font-size:0.9rem; color:#94A3B8;">vs 0</span></div>
+                <div class="metric-value" style="color:#00FF87;">{met_on.forwarding_events} <span style="font-size:0.95rem; color:#94A3B8;">vs 0</span></div>
                 <div class="metric-sub">EX/MEM + MEM/WB paths</div>
             </div>
             """,

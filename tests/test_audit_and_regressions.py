@@ -168,3 +168,46 @@ def test_state_isolation_between_consecutive_runs():
     assert engine2.primary.registers[1] == 0
     assert engine2.primary.registers[3] == 0
     assert 0 not in engine2.primary.memory
+
+
+def test_advanced_array_stress_pipeline_execution():
+    """Verify the user's Advanced Array Processing & Loop stress test executes accurately."""
+    from simulator.samples import SAMPLES
+
+    stress_sample = SAMPLES["Advanced Stress Test: Array Processing & Loop"]
+    engine = run_pipeline_engine(
+        code=stress_sample.code,
+        init_regs_str="",
+        init_mem_str="",
+        config=PipelineConfig(forwarding=True),
+    )
+
+    assert engine.ok, f"Compilation errors: {engine.errors}"
+    assert not engine.primary.truncated, "Execution should not truncate under 500 cycles"
+    assert engine.primary.total_cycles == 135
+    assert len(engine.primary.instructions) == 126
+
+    # Verify algorithmic correctness:
+    # 5 array elements: 10, 20, 30, 40, 50
+    # Sum in R4: 150
+    # Even count in R6: 5
+    # R15 = R4 + R6 = 155
+    # Memory[120] = R4 = 150
+    # Memory[124] = R6 = 5
+    # Memory[128] = R15 = 155
+    # Final dependency chain R27 = 165
+    assert engine.primary.registers[4] == 150
+    assert engine.primary.registers[6] == 5
+    assert engine.primary.registers[15] == 155
+    assert engine.primary.registers[27] == 165
+    assert engine.primary.memory[120] == 150
+    assert engine.primary.memory[124] == 5
+    assert engine.primary.memory[128] == 155
+
+    # Parity check against Reference CPU
+    assert engine.primary.registers == engine.reference.registers
+    assert engine.primary.memory == engine.reference.memory
+
+    # Forwarding comparison: Forwarding OFF must be slower due to RAW stalls
+    assert engine.off.total_cycles > engine.on.total_cycles
+    assert engine.metrics_off.data_stall_cycles > engine.metrics_on.data_stall_cycles

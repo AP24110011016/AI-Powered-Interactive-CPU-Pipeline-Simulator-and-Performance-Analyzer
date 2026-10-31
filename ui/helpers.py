@@ -25,8 +25,9 @@ def show_df(dataframe, **kwargs) -> None:
 
 
 def show_chart(figure, key: str) -> None:
-    """Full-width Plotly chart. `key` must be unique on the page."""
+    """Full-width high-performance Plotly chart with minimal DOM overhead."""
+    config = {"displayModeBar": False, "responsive": True}
     if _NEW_WIDTH_API:
-        st.plotly_chart(figure, width="stretch", key=key)
+        st.plotly_chart(figure, width="stretch", key=key, config=config)
     else:
-        st.plotly_chart(figure, use_container_width=True, key=key)
+        st.plotly_chart(figure, use_container_width=True, key=key, config=config)

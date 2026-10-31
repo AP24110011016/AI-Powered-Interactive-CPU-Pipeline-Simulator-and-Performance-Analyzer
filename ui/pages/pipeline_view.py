@@ -27,16 +27,27 @@ def render_pipeline_view(engine: Optional[EngineResult]) -> None:
     st.markdown("## ⏱️ Pipeline Execution Visualization")
     st.caption("Cycle-by-cycle microarchitectural stage state, hardware bypass signals, and interactive timing diagram.")
 
+    # Dynamic per-stage luminous colors (no routine blue/white!)
+    stage_colors = {
+        "IF": "#00F2FE",   # Cyan
+        "ID": "#B026FF",   # Ultraviolet
+        "EX": "#00FF87",   # Emerald
+        "MEM": "#FF9E00",  # Amber
+        "WB": "#FF007F",   # Hot Magenta
+    }
+
     # Cycle Navigation Controls
     total_cycles = primary.total_cycles
     current_cycle = int(st.session_state.get("cycle_view", 1))
     current_cycle = max(1, min(current_cycle, total_cycles))
 
+    def _sync_slider():
+        st.session_state["cycle_view"] = st.session_state.get("slider_cycle", 1)
+
     c_prev, c_slider, c_next, c_reset = st.columns([1, 4, 1, 1])
     with c_prev:
         if st.button("◀ Prev Cycle", disabled=(current_cycle <= 1), use_container_width=True):
-            current_cycle = max(1, current_cycle - 1)
-            st.session_state["cycle_view"] = current_cycle
+            st.session_state["cycle_view"] = max(1, current_cycle - 1)
             st.rerun()
     with c_slider:
         selected_cycle = st.slider(
@@ -45,16 +56,15 @@ def render_pipeline_view(engine: Optional[EngineResult]) -> None:
             max_value=total_cycles,
             value=current_cycle,
             key="slider_cycle",
+            on_change=_sync_slider,
             label_visibility="collapsed",
         )
-        if selected_cycle != current_cycle:
-            st.session_state["cycle_view"] = selected_cycle
-            current_cycle = selected_cycle
-            st.rerun()
+        current_cycle = selected_cycle
+        st.session_state["cycle_view"] = current_cycle
+
     with c_next:
         if st.button("Next Cycle ▶", disabled=(current_cycle >= total_cycles), use_container_width=True):
-            current_cycle = min(total_cycles, current_cycle + 1)
-            st.session_state["cycle_view"] = current_cycle
+            st.session_state["cycle_view"] = min(total_cycles, current_cycle + 1)
             st.rerun()
     with c_reset:
         if st.button("Reset (C1)", use_container_width=True):
@@ -62,8 +72,8 @@ def render_pipeline_view(engine: Optional[EngineResult]) -> None:
             st.rerun()
 
     st.markdown(
-        f"<div style='text-align:center; font-weight:700; color:#818CF8; margin-bottom:0.75rem;'>"
-        f"Inspecting Clock Cycle: {current_cycle} / {total_cycles}"
+        f"<div style='text-align:center; font-weight:800; font-size:1.05rem; color:#00F2FE; margin-bottom:0.75rem;'>"
+        f"⚡ Inspecting Clock Cycle: {current_cycle} / {total_cycles}"
         f"</div>",
         unsafe_allow_html=True,
     )
@@ -77,11 +87,20 @@ def render_pipeline_view(engine: Optional[EngineResult]) -> None:
 
         with stage_cols[idx]:
             is_bubble = "bubble" in text.lower() or text == "—"
-            border_color = "#D64545" if is_bubble and "stall" in text.lower() else ("#6366F1" if not is_bubble else "#475569")
+            if is_bubble and "stall" in text.lower():
+                border_color = "#FF1744"
+                glow = "box-shadow: 0 0 15px rgba(255, 23, 68, 0.4);"
+            elif is_bubble:
+                border_color = "rgba(255, 255, 255, 0.2)"
+                glow = ""
+            else:
+                border_color = stage_colors.get(stage, "#00F2FE")
+                glow = f"box-shadow: 0 0 18px {border_color}33;"
+
             st.markdown(
                 f"""
-                <div class="stage-slot" style="border-top-color: {border_color};">
-                    <div class="stage-slot-name">{stage} · {fullName}</div>
+                <div class="stage-slot" style="border-top: 3.5px solid {border_color}; {glow}">
+                    <div class="stage-slot-name" style="color: {border_color};">{stage} · {fullName}</div>
                     <div class="stage-slot-content">{html.escape(text)}</div>
                 </div>
                 """,

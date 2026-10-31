@@ -38,9 +38,8 @@ def render_registers_memory(engine: Optional[EngineResult]) -> None:
             value=current_cycle,
             key="reg_state_cycle_slider",
         )
-        if new_cycle != current_cycle:
-            st.session_state["cycle_view"] = new_cycle
-            st.rerun()
+        current_cycle = new_cycle
+        st.session_state["cycle_view"] = current_cycle
 
     with c_check:
         show_all = st.checkbox("Show all 32 registers (R0–R31)", value=False, key="state_show_all_regs")

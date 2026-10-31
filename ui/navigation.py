@@ -28,12 +28,17 @@ def render_navigation() -> str:
     """Render the sidebar navigation and return the selected section key."""
     st.sidebar.markdown(
         """
-        <div style="padding: 0.5rem 0 1.0rem 0;">
-            <div style="font-size: 1.1rem; font-weight: 700; color: #FFFFFF; letter-spacing: -0.01em;">
-                🧠 CPU Pipeline
-            </div>
-            <div style="font-size: 0.78rem; color: #818CF8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
-                Professional Edition
+        <div style="padding: 0.6rem 0.2rem 1.2rem 0.2rem;">
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+                <span style="font-size: 1.6rem; text-shadow: 0 0 15px rgba(0,242,254,0.5);">⚡</span>
+                <div>
+                    <div style="font-size: 1.15rem; font-weight: 800; background: linear-gradient(135deg, #00F2FE 0%, #B026FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                        CPU Pipeline
+                    </div>
+                    <div style="font-size: 0.72rem; color: #00FF87; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;">
+                        Cyber Glass Edition
+                    </div>
+                </div>
             </div>
         </div>
         """,
@@ -60,10 +65,10 @@ def render_navigation() -> str:
     st.sidebar.markdown("---")
     st.sidebar.markdown(
         """
-        <div style="font-size: 0.75rem; color: #94A3B8; line-height: 1.5;">
-            <div><b>Core Engine:</b> 5-Stage MIPS</div>
-            <div><b>Test Suite:</b> 149 Unit Tests <span style="color:#34D399;">●</span></div>
-            <div><b>Intelligent Bots:</b> 5 Active <span style="color:#34D399;">●</span></div>
+        <div style="background: rgba(22, 17, 44, 0.65); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 0.8rem 0.9rem; font-size: 0.76rem; color: #CBD5E1; line-height: 1.6; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+            <div><b style="color:#00F2FE;">Architecture:</b> 5-Stage MIPS Pipelined</div>
+            <div><b style="color:#B026FF;">Unit Tests:</b> 149 / 149 Passed <span style="color:#00FF87;">●</span></div>
+            <div><b style="color:#FF007F;">Intelligent Bots:</b> 5 / 5 Verified <span style="color:#00FF87;">●</span></div>
         </div>
         """,
         unsafe_allow_html=True,

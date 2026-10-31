@@ -2,23 +2,23 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import plotly.graph_objects as go
 
 from simulator.models import STAGES, SimulationResult
 
 STAGE_COLORS: Dict[str, str] = {
-    "IF": "#4F8EF7",
-    "ID": "#9B6BDF",
-    "EX": "#2FB67C",
-    "MEM": "#E9A23B",
-    "WB": "#E8678A",
+    "IF": "#00F2FE",   # Electric Neon Cyan
+    "ID": "#B026FF",   # Radiant Ultraviolet
+    "EX": "#00FF87",   # Toxic Cyber Lime / Emerald
+    "MEM": "#FF9E00",  # Solar Amber
+    "WB": "#FF007F",   # Hot Magenta / Laser Rose
 }
-STALL_COLOR = "#D64545"
-FLUSH_COLOR = "#6B7280"
-FORWARD_ON_COLOR = "#2FB67C"
-FORWARD_OFF_COLOR = "#D64545"
+STALL_COLOR = "#FF1744"       # Laser Crimson (Held)
+FLUSH_COLOR = "#7928CA"       # Cyber Smoked Violet (Squashed)
+FORWARD_ON_COLOR = "#00FF87"
+FORWARD_OFF_COLOR = "#FF1744"
 
 _STAGE_CODE = {stage: number for number, stage in enumerate(STAGES, start=1)}
 _STALL_CODE = 6
@@ -119,20 +119,23 @@ def timing_diagram(
             x1=highlight_cycle + 0.45,
             y0=-0.5,
             y1=len(rows) - 0.5,
-            line=dict(color="#FBBF24", width=3),
-            fillcolor="rgba(251, 191, 36, 0.12)",
+            line=dict(color="#00FF87", width=2.5),
+            fillcolor="rgba(0, 255, 135, 0.15)",
         ))
 
     figure.update_layout(
         title=title or None,
         height=max(220, min(800, 38 * len(rows) + 90)),
         margin=dict(l=10, r=10, t=50 if title else 40, b=10),
+        hoverlabel=dict(bgcolor="rgba(13, 10, 28, 0.95)", bordercolor="#00F2FE", font_size=12, font_family="JetBrains Mono"),
         xaxis=dict(
             title="Clock cycle", side="top", dtick=1 if cycle_count <= 40 else max(1, cycle_count // 20),
-            tickmode="linear", tick0=win_start, fixedrange=True
+            tickmode="linear", tick0=win_start, fixedrange=True,
+            gridcolor="rgba(255, 255, 255, 0.05)",
         ),
         yaxis=dict(tickmode="array", tickvals=list(range(len(rows))), ticktext=[dyn.label for dyn in rows],
-                   autorange="reversed", fixedrange=True),
+                   autorange="reversed", fixedrange=True,
+                   gridcolor="rgba(255, 255, 255, 0.05)"),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         shapes=shapes,
     )
@@ -146,14 +149,43 @@ def bar_chart(labels: List[str], values: List[float], colors: List[str], title: 
     return figure
 
 
-def utilization_chart(utilization_by_config: Dict[str, Dict[str, float]], colors: Dict[str, str]) -> go.Figure:
+def utilization_chart(
+    data: Union[Dict[str, Dict[str, float]], Any],
+    colors: Optional[Dict[str, str]] = None,
+) -> go.Figure:
     """Grouped bars: share of cycles each stage did useful work, per configuration."""
+    from simulator.metrics import PerformanceMetrics
+
+    if isinstance(data, PerformanceMetrics):
+        util_dict = {"Active Execution": data.stage_utilization}
+        color_dict = {"Active Execution": "#00FF87"}
+    elif isinstance(data, dict):
+        util_dict = data
+        color_dict = colors or {"Forwarding ON": "#00FF87", "Forwarding OFF": "#FF1744"}
+    else:
+        util_dict = {}
+        color_dict = {}
+
     figure = go.Figure()
-    for name, utilization in utilization_by_config.items():
-        figure.add_trace(go.Bar(name=name, x=STAGES, y=[round(100 * utilization[stage], 1) for stage in STAGES],
-                                marker_color=colors.get(name)))
-    figure.update_layout(barmode="group", title="Stage utilization (% of cycles doing useful work)",
-                         yaxis=dict(title="%", range=[0, 105]), height=340,
-                         margin=dict(l=10, r=10, t=50, b=10), legend=dict(orientation="h", y=-0.2),
-                         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    for name, utilization in util_dict.items():
+        bar_color = color_dict.get(name, "#00F2FE")
+        figure.add_trace(go.Bar(
+            name=name,
+            x=STAGES,
+            y=[round(100 * utilization.get(stage, 0.0), 1) for stage in STAGES],
+            marker_color=bar_color,
+            marker_line=dict(color="rgba(255,255,255,0.2)", width=1),
+        ))
+
+    figure.update_layout(
+        barmode="group",
+        title="Hardware Stage Utilization (% useful cycles)",
+        yaxis=dict(title="%", range=[0, 105], gridcolor="rgba(255, 255, 255, 0.05)"),
+        xaxis=dict(gridcolor="rgba(255, 255, 255, 0.05)"),
+        height=340,
+        margin=dict(l=10, r=10, t=50, b=10),
+        legend=dict(orientation="h", y=-0.2),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+    )
     return figure

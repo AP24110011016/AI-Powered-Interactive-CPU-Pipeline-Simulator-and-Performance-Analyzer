@@ -46,7 +46,17 @@ def render_performance(engine: Optional[EngineResult]) -> None:
     col_chart, col_table = st.columns([3, 2])
     with col_chart:
         st.markdown("### 📊 Hardware Stage Utilization")
-        fig_util = charts.utilization_chart(metrics)
+        if engine.metrics_on and engine.metrics_off:
+            util_data = {
+                "Forwarding ON": engine.metrics_on.stage_utilization,
+                "Forwarding OFF": engine.metrics_off.stage_utilization,
+            }
+            fig_util = charts.utilization_chart(
+                util_data,
+                colors={"Forwarding ON": "#00FF87", "Forwarding OFF": "#FF1744"},
+            )
+        else:
+            fig_util = charts.utilization_chart(metrics)
         show_chart(fig_util, key="perf_util_chart")
 
     with col_table:

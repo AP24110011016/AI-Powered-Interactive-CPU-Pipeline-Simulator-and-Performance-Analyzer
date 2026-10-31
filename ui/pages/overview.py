@@ -38,7 +38,7 @@ def render_overview(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Total Cycles</div>
-                <div class="metric-value">{primary.total_cycles}</div>
+                <div class="metric-value" style="color: #00F2FE;">{primary.total_cycles}</div>
                 <div class="metric-sub">Ideal: {metrics.ideal_cycles if metrics else '—'}</div>
             </div>
             """,
@@ -49,7 +49,7 @@ def render_overview(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Instructions Retired</div>
-                <div class="metric-value">{metrics.instructions_retired if metrics else len(engine.program)}</div>
+                <div class="metric-value" style="color: #00FF87;">{metrics.instructions_retired if metrics else len(engine.program)}</div>
                 <div class="metric-sub">Static: {len(engine.program)}</div>
             </div>
             """,
@@ -62,7 +62,7 @@ def render_overview(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">CPI / IPC</div>
-                <div class="metric-value">{cpi_str}</div>
+                <div class="metric-value" style="color: #D946EF;">{cpi_str}</div>
                 <div class="metric-sub">IPC: {ipc_str}</div>
             </div>
             """,
@@ -75,7 +75,7 @@ def render_overview(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Dynamic Hazards</div>
-                <div class="metric-value">{raw_events}</div>
+                <div class="metric-value" style="color: #FF9E00;">{raw_events}</div>
                 <div class="metric-sub">Stall Cycles: {stalls}</div>
             </div>
             """,
@@ -88,7 +88,7 @@ def render_overview(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Forwarding Events</div>
-                <div class="metric-value">{fwd_events}</div>
+                <div class="metric-value" style="color: #FF007F;">{fwd_events}</div>
                 <div class="metric-sub">Avoided Stalls: {avoided}</div>
             </div>
             """,

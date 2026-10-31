@@ -160,7 +160,7 @@ def render_developer_team() -> None:
                     <span><b>{role['progress']}% Complete</b></span>
                 </div>
                 <div style="background: rgba(255,255,255,0.08); height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 0.6rem;">
-                    <div style="background: #34D399; height: 100%; width: {role['progress']}%;"></div>
+                    <div style="background: linear-gradient(90deg, #00F2FE 0%, #00FF87 100%); height: 100%; width: {role['progress']}%; box-shadow: 0 0 10px rgba(0, 255, 135, 0.4);"></div>
                 </div>
                 <div style="font-size: 0.75rem; color: #64748B;">Last Verified: {role['last_updated']}</div>
             </div>
