@@ -591,8 +591,30 @@ def optimize_schedule(
 
 
 # --------------------------------------------------------------------------- Full Stack DevBot Class
+@dataclass
+class OptimizationResult:
+    """Structured result returned by DevBot.optimize()."""
+    success: bool
+    optimized_code: str
+    cycles_before: int = 0
+    cycles_after: int = 0
+    stalls_eliminated: int = 0
+    cycles_saved: int = 0
+    verified: bool = False
+    error_message: str = ""
+
+
+@dataclass
+class SynthesizedProgramResult:
+    """Structured result returned by DevBot.synthesize()."""
+    title: str
+    code: str
+    suggested_regs: str = ""
+    suggested_mem: str = ""
+
+
 class DevBot:
-    """Full-stack pipeline developer bot."""
+    """Full-stack pipeline developer and assembly optimization bot."""
 
     def __init__(self) -> None:
         pass
@@ -608,8 +630,54 @@ class DevBot:
     ) -> Tuple[str, dict]:
         return optimize_schedule(code, initial_registers, initial_memory)
 
+    def optimize(
+        self,
+        code: str,
+        initial_registers: Optional[Dict[int, int]] = None,
+        initial_memory: Optional[Dict[int, int]] = None,
+    ) -> OptimizationResult:
+        """Topological DAG optimization wrapper returning structured OptimizationResult."""
+        opt_code, info = optimize_schedule(code, initial_registers, initial_memory)
+        return OptimizationResult(
+            success=info.get("ok", True) and not bool(info.get("error")),
+            optimized_code=opt_code,
+            cycles_before=info.get("cycles_before_fwd", 0),
+            cycles_after=info.get("cycles_after_fwd", 0),
+            stalls_eliminated=info.get("stalls_eliminated", 0),
+            cycles_saved=info.get("cycles_saved_fwd", 0),
+            verified=info.get("verified", False),
+            error_message=info.get("error", ""),
+        )
+
     def synthesize_program(self, template_name: str) -> str:
         return synthesize_program(template_name)
+
+    def synthesize(self, template_name: str) -> SynthesizedProgramResult:
+        """Synthesize program workload with suggested registers and memory."""
+        key = template_name.strip().lower().replace(" ", "_").replace("-", "_")
+        alias_map = {
+            "fib": "fibonacci",
+            "fibonacci": "fibonacci",
+            "array": "array_sum",
+            "array_sum": "array_sum",
+            "stress": "hazard_stress",
+            "hazard_stress": "hazard_stress",
+            "burst": "independent_burst",
+            "independent_burst": "independent_burst",
+        }
+        resolved_key = alias_map.get(key, key)
+        if resolved_key in SYNTHESIZED_PROGRAMS:
+            title, code, regs_dict, mem_dict = SYNTHESIZED_PROGRAMS[resolved_key]
+            regs_str = "\n".join(f"R{r}={v}" for r, v in regs_dict.items())
+            mem_str = "\n".join(f"{addr}={v}" for addr, v in mem_dict.items())
+            return SynthesizedProgramResult(
+                title=title,
+                code=code,
+                suggested_regs=regs_str,
+                suggested_mem=mem_str,
+            )
+        code = synthesize_program(template_name)
+        return SynthesizedProgramResult(title=template_name, code=code)
 
     def run_dev_bot(self) -> BotReport:
         return run_dev_bot()
@@ -617,8 +685,8 @@ class DevBot:
 
 # --------------------------------------------------------------------------- Bot Self-Verification
 def run_dev_bot() -> BotReport:
-    """Run self-verification of the Dev Bot's synthesizers, analyzers, and schedulers."""
-    report = BotReport("Full Stack Dev Bot")
+    """Run self-verification of the Assembly Optimization Bot's synthesizers, analyzers, and schedulers."""
+    report = BotReport("Assembly Optimization Bot")
 
     # 1. Synthesizer verification
     templates = ["fibonacci", "array_sum", "hazard_stress", "independent_burst"]

@@ -81,9 +81,30 @@ def events_table(events: List[PipelineEvent], kinds: List[str]) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["Cycle", "Type", "Explanation"])
 
 
-def metrics_table(metrics_by_name: Dict[str, PerformanceMetrics]) -> pd.DataFrame:
-    """One row per metric, one column per configuration."""
-    columns = {name: metrics.as_rows() for name, metrics in metrics_by_name.items()}
+def metrics_table(
+    metrics_by_name: Union[Dict[str, PerformanceMetrics], PerformanceMetrics, Any],
+) -> pd.DataFrame:
+    """One row per metric, one column per configuration. Accepts either a dict or a single PerformanceMetrics."""
+    if metrics_by_name is None:
+        return pd.DataFrame()
+
+    if isinstance(metrics_by_name, dict):
+        mapping = metrics_by_name
+    elif hasattr(metrics_by_name, "as_rows"):
+        mapping = {"Metric Value": metrics_by_name}
+    else:
+        return pd.DataFrame()
+
+    columns = {}
+    for name, m in mapping.items():
+        if hasattr(m, "as_rows"):
+            columns[name] = m.as_rows()
+        elif isinstance(m, dict):
+            columns[name] = m
+
+    if not columns:
+        return pd.DataFrame()
+
     frame = pd.DataFrame(columns)
     frame.insert(0, "Metric", frame.index)
     return frame.reset_index(drop=True).astype(object).where(frame.notna(), "n/a")

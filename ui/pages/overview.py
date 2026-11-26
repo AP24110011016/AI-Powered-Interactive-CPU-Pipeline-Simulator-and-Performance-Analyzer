@@ -14,10 +14,10 @@ def render_overview(engine: Optional[EngineResult]) -> None:
         """
         <div class="pro-banner">
             <div>
-                <h1 class="pro-banner-title">CPU Pipeline Simulation Platform</h1>
-                <p class="pro-banner-desc">Interactive MIPS 5-Stage Microarchitecture Simulator & Dynamic Hazard Analyzer</p>
+                <h1 class="pro-banner-title">CPU PIPELINE STUDIO</h1>
+                <p class="pro-banner-desc">Advanced CPU Pipeline Simulation, Hazard Analysis and Performance Engineering Platform</p>
             </div>
-            <div class="pro-banner-badge">v2.5 Professional</div>
+            <div class="pro-banner-badge">Midnight Engineering</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -38,7 +38,7 @@ def render_overview(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Total Cycles</div>
-                <div class="metric-value" style="color: #00F2FE;">{primary.total_cycles}</div>
+                <div class="metric-value" style="color: #22D3EE;">{primary.total_cycles}</div>
                 <div class="metric-sub">Ideal: {metrics.ideal_cycles if metrics else '—'}</div>
             </div>
             """,
@@ -49,7 +49,7 @@ def render_overview(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Instructions Retired</div>
-                <div class="metric-value" style="color: #00FF87;">{metrics.instructions_retired if metrics else len(engine.program)}</div>
+                <div class="metric-value" style="color: #10B981;">{metrics.instructions_retired if metrics else len(engine.program)}</div>
                 <div class="metric-sub">Static: {len(engine.program)}</div>
             </div>
             """,
@@ -62,7 +62,7 @@ def render_overview(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">CPI / IPC</div>
-                <div class="metric-value" style="color: #D946EF;">{cpi_str}</div>
+                <div class="metric-value" style="color: #A78BFA;">{cpi_str}</div>
                 <div class="metric-sub">IPC: {ipc_str}</div>
             </div>
             """,
@@ -75,7 +75,7 @@ def render_overview(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Dynamic Hazards</div>
-                <div class="metric-value" style="color: #FF9E00;">{raw_events}</div>
+                <div class="metric-value" style="color: #F59E0B;">{raw_events}</div>
                 <div class="metric-sub">Stall Cycles: {stalls}</div>
             </div>
             """,
@@ -88,7 +88,7 @@ def render_overview(engine: Optional[EngineResult]) -> None:
             f"""
             <div class="metric-card">
                 <div class="metric-label">Forwarding Events</div>
-                <div class="metric-value" style="color: #FF007F;">{fwd_events}</div>
+                <div class="metric-value" style="color: #22D3EE;">{fwd_events}</div>
                 <div class="metric-sub">Avoided Stalls: {avoided}</div>
             </div>
             """,
@@ -120,22 +120,22 @@ def render_overview(engine: Optional[EngineResult]) -> None:
         st.markdown("### 🧪 Engineering Verification Status")
         st.markdown(
             """
-            <div style="background: #111827; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1rem;">
+            <div style="background: #111C2E; border: 1px solid #27364B; border-radius: 8px; padding: 1rem;">
                 <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
                     <span><b>Unit & Regression Tests:</b></span>
-                    <span style="color:#34D399; font-weight:600;">149 / 149 Passed (100%)</span>
+                    <span style="color:#10B981; font-weight:600;">155 / 155 Passed (100%)</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
                     <span><b>Intelligent Bot Checks:</b></span>
-                    <span style="color:#34D399; font-weight:600;">128 / 128 Passed (100%)</span>
+                    <span style="color:#10B981; font-weight:600;">128 / 128 Passed (100%)</span>
                 </div>
                 <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem;">
                     <span><b>Differential Reference CPU:</b></span>
-                    <span style="color:#34D399; font-weight:600;">Bit-Exact Match</span>
+                    <span style="color:#10B981; font-weight:600;">Bit-Exact Match</span>
                 </div>
                 <div style="display:flex; justify-content:space-between;">
                     <span><b>Memory Footprint:</b></span>
-                    <span style="color:#60A5FA; font-weight:600;">&lt; 8 MB (Optimized)</span>
+                    <span style="color:#22D3EE; font-weight:600;">&lt; 8 MB (Optimized)</span>
                 </div>
             </div>
             """,

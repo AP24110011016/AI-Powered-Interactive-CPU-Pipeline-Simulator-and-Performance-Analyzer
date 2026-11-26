@@ -1,5 +1,10 @@
 @echo off
-REM Double-click to set up (first time) and start the app on Windows.
+setlocal enabledelayedexpansion
+
+echo ===================================================
+echo   CPU PIPELINE STUDIO - Windows Startup Launcher
+echo ===================================================
+echo.
 
 set PYTHON_CMD=python
 py -3.12 --version >nul 2>&1
@@ -7,18 +12,42 @@ if %ERRORLEVEL% EQU 0 (
     set PYTHON_CMD=py -3.12
 )
 
+echo Checking Python environment (%PYTHON_CMD%)...
+%PYTHON_CMD% -c "import sys; print(f'Detected Python {sys.version.split()[0]}')"
+
 if not exist venv (
-    echo Creating virtual environment with %PYTHON_CMD%...
+    echo Creating virtual environment in .\venv ...
     %PYTHON_CMD% -m venv venv
+    if %ERRORLEVEL% NEQ 0 (
+        echo [ERROR] Failed to create virtual environment.
+        pause
+        exit /b 1
+    )
 )
 
 if exist venv\Scripts\activate.bat (
     call venv\Scripts\activate.bat
-    python -m pip install -r requirements.txt
-    python -m streamlit run app.py
+    set RUNNER=python
 ) else (
-    echo Warning: venv activate script not found. Proceeding with system environment.
-    %PYTHON_CMD% -m pip install -r requirements.txt
-    %PYTHON_CMD% -m streamlit run app.py
+    echo [WARNING] venv\Scripts\activate.bat not found. Using system %PYTHON_CMD%
+    set RUNNER=%PYTHON_CMD%
 )
+
+REM Check if Streamlit is already installed to avoid repeated downloads
+%RUNNER% -c "import streamlit, plotly, pandas, pytest" >nul 2>&1
+if %ERRORLEVEL% NEQ 0 (
+    echo Installing / verifying required dependencies from requirements.txt ...
+    %RUNNER% -m pip install -r requirements.txt
+    if %ERRORLEVEL% NEQ 0 (
+        echo [ERROR] Dependency installation encountered an issue.
+        pause
+        exit /b 1
+    )
+) else (
+    echo Core dependencies (streamlit, plotly, pandas, pytest) verified.
+)
+
+echo.
+echo Launching CPU PIPELINE STUDIO on http://localhost:8501 ...
+%RUNNER% -m streamlit run app.py --server.port 8501
 pause

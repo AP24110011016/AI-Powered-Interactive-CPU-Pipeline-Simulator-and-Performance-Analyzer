@@ -1,4 +1,4 @@
-"""Intelligent Testing Bots Workspace: live runner for the 5 engineering bots."""
+"""Intelligent Testing Bots & Full Stack Engineering Agent Workspace."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import json
 from typing import Dict, List, Optional
 import streamlit as st
 
+from agents import FullStackEngineeringAgent, Task, TaskState
 from bots.bot_runner import (
     BOT_REGISTRY,
     export_reports_json,
@@ -19,16 +20,22 @@ from simulator.engine import EngineResult
 
 
 def render_testing_bots(engine: Optional[EngineResult]) -> None:
-    """Render the intelligent multi-bot testing, verification, and development workspace."""
-    st.markdown("## 🤖 Intelligent Multi-Bot Engineering Suite")
-    st.caption("Automated regression testing, invariant verification, instruction scheduling, stress profiling, and hazard audits.")
+    """Render the intelligent multi-bot testing, verification, and autonomous agent workspace."""
+    st.markdown("## 🤖 Intelligent Bots & Full Stack Engineering Agent")
+    st.caption("Automated regression testing, invariant verification, instruction scheduling, and autonomous repository engineering.")
 
-    tab_runner, tab_devbot = st.tabs(["🚀 Bot Test Runner & Reports", "🛠️ Full Stack Dev Bot Optimizer"])
+    tab_runner, tab_optbot, tab_agent = st.tabs([
+        "🚀 Bot Test Runner & Reports",
+        "⚡ Assembly Optimization Bot",
+        "🛠️ Full Stack Engineering Agent",
+    ])
 
     # ---------------- TAB 1: Bot Test Runner
     with tab_runner:
-        st.markdown("### Run Automated Verification Bots")
-        b_col1, b_col2, b_col3 = st.columns([2, 1, 1])
+        st.markdown("### Run Automated Invariant Verification Bots")
+        st.caption("Executes 5 specialized bots validating pipeline physics, differential CPU parity, resource bounds, and hazard conservation.")
+
+        b_col1, b_col2 = st.columns([2, 1])
         with b_col1:
             selected_bot = st.selectbox(
                 "Select Bot to Execute",
@@ -57,7 +64,7 @@ def render_testing_bots(engine: Optional[EngineResult]) -> None:
 
             # Header status
             if all_ok:
-                st.success(f"✅ **All Bot Verifications Passed**: {passed_checks} / {total_checks} checks satisfied (100%).")
+                st.success(f"✅ **All Bot Invariants Satisfied**: {passed_checks} / {total_checks} checks passed (100%).")
             else:
                 st.error(f"❌ **Failures Detected**: {passed_checks} / {total_checks} checks passed.")
 
@@ -103,21 +110,21 @@ def render_testing_bots(engine: Optional[EngineResult]) -> None:
         else:
             st.info("Select a bot above and click **Execute Selected Bot(s)** to run verification checks.")
 
-    # ---------------- TAB 2: Full Stack Dev Bot Optimizer
-    with tab_devbot:
-        st.markdown("### 🛠️ Full Stack Dev Bot: Topological Instruction Scheduling")
-        st.caption("Analyzes RAW, WAR, WAW dependencies and safely reorders instructions to eliminate load-use bubbles.")
+    # ---------------- TAB 2: Assembly Optimization Bot
+    with tab_optbot:
+        st.markdown("### ⚡ Bot 3: Assembly Optimization Bot (Scheduler & Synthesizer)")
+        st.caption("Performs DAG topological dependency analysis (RAW, WAR, WAW) and safely reorders instructions to eliminate load-use stalls while preserving program semantics.")
 
         cur_code = engine.code if engine and engine.ok else st.session_state.get("code_input", "")
 
         c_opt1, c_opt2 = st.columns([1, 1])
         with c_opt1:
-            st.markdown("#### 📄 Original Assembly Code")
+            st.markdown("#### 📄 Original Assembly Program")
             st.code(cur_code, language="mips")
 
         with c_opt2:
-            st.markdown("#### ⚡ Optimization Controls")
-            if st.button("🚀 Run Dev Bot DAG Optimization", use_container_width=True):
+            st.markdown("#### ⚡ Optimization Engine")
+            if st.button("🚀 Run Assembly DAG Optimization", use_container_width=True):
                 dev = DevBot()
                 opt_res = dev.optimize(cur_code)
                 st.session_state["devbot_opt_result"] = opt_res
@@ -138,12 +145,12 @@ def render_testing_bots(engine: Optional[EngineResult]) -> None:
                 else:
                     st.warning(f"Could not optimize further: {opt_res.error_message}")
             else:
-                st.info("Click **Run Dev Bot DAG Optimization** to inspect dependency graph and schedule instructions.")
+                st.info("Click **Run Assembly DAG Optimization** to inspect dependency graph and schedule instructions.")
 
         # Workload Synthesis
         st.markdown("---")
         st.markdown("#### 🧪 Workload Synthesis")
-        st.caption("Generate verified synthetic assembly benchmark patterns directly from the Dev Bot.")
+        st.caption("Generate verified synthetic assembly benchmark patterns directly from the Assembly Optimization Bot.")
         syn_col1, syn_col2 = st.columns([2, 1])
         with syn_col1:
             template_name = st.selectbox(
@@ -162,3 +169,146 @@ def render_testing_bots(engine: Optional[EngineResult]) -> None:
                 st.session_state["nav_section"] = "simulator"
                 st.success(f"Synthesized '{template_name}'. Applied to simulator!")
                 st.rerun()
+
+    # ---------------- TAB 3: Full Stack Engineering Agent
+    with tab_agent:
+        st.markdown("### 🛠️ Autonomous Full Stack Engineering Agent")
+        st.caption("Autonomous repository development tool with directory intelligence, risk-aware task planning, unified diff review, safe test execution, and rollback capability.")
+
+        # Agent state in session
+        if "fs_agent" not in st.session_state:
+            st.session_state["fs_agent"] = FullStackEngineeringAgent()
+        agent: FullStackEngineeringAgent = st.session_state["fs_agent"]
+
+        # Provider banner
+        st.markdown(
+            f"""
+            <div style="background: rgba(17, 28, 46, 0.7); border: 1px solid #27364B; border-radius: 8px; padding: 0.65rem 0.95rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span style="font-weight: 700; color: #F1F5F9;">AI Provider:</span>
+                    <span style="color: #22D3EE; font-family: 'JetBrains Mono';"> {agent.provider_name}</span>
+                </div>
+                <div style="font-size: 0.78rem; color: #10B981; font-weight: 600;">
+                    ● Sandbox Isolation Active
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        # Natural language task input
+        task_prompt = st.text_area(
+            "Natural-Language Development Task / Feature Request",
+            value=st.session_state.get("agent_prompt_val", "Verify full codebase integrity, analyze import dependencies, and execute regression test suite"),
+            height=80,
+        )
+
+        col_act1, col_act2, col_act3 = st.columns([1, 1, 1])
+        with col_act1:
+            plan_btn = st.button("📋 Analyze Repository & Plan Task", use_container_width=True)
+        with col_act2:
+            test_btn = st.button("🧪 Execute Local Pytest Suite", use_container_width=True)
+        with col_act3:
+            rollback_btn = st.button("⏪ Rollback Staged Changes", use_container_width=True)
+
+        # Handle Plan generation
+        if plan_btn:
+            with st.spinner("Analyzing repository structure and dependencies..."):
+                task = agent.create_task(task_prompt)
+                agent.analyze(task)
+                agent.plan(task)
+                st.session_state["agent_current_task"] = task
+
+        # Handle Test execution
+        if test_btn:
+            task = st.session_state.get("agent_current_task")
+            if not task:
+                task = agent.create_task("Run pytest verification suite")
+                st.session_state["agent_current_task"] = task
+            with st.spinner("Executing pytest in sandboxed workspace..."):
+                agent.run_tests(task)
+
+        # Handle Rollback
+        if rollback_btn:
+            task = st.session_state.get("agent_current_task")
+            if task and task.changes:
+                agent.rollback_task(task)
+                st.success("Successfully rolled back all staged file changes.")
+            else:
+                st.info("No active changes to roll back.")
+
+        # Display active task lifecycle
+        active_task: Optional[Task] = st.session_state.get("agent_current_task")
+        if active_task:
+            st.markdown("---")
+            # Lifecycle Status Bar
+            state_color = {
+                TaskState.PENDING: "#94A3B8",
+                TaskState.ANALYZING: "#22D3EE",
+                TaskState.PLANNING: "#A78BFA",
+                TaskState.AWAITING_APPROVAL: "#F59E0B",
+                TaskState.IMPLEMENTING: "#22D3EE",
+                TaskState.TESTING: "#F59E0B",
+                TaskState.FIXING: "#F43F5E",
+                TaskState.VERIFIED: "#10B981",
+                TaskState.FAILED: "#F43F5E",
+            }.get(active_task.state, "#94A3B8")
+
+            st.markdown(
+                f"""
+                <div style="background: #111C2E; border: 1px solid #27364B; border-radius: 8px; padding: 0.8rem 1rem; margin-bottom: 1rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <span style="font-weight:700; color:#94A3B8;">Task ID:</span>
+                            <code>{active_task.task_id}</code>
+                        </div>
+                        <div>
+                            <span style="font-weight:700; color:#94A3B8;">Lifecycle State:</span>
+                            <span style="color: {state_color}; font-weight:800; text-transform:uppercase;"> {active_task.state.value}</span>
+                        </div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            # Display plan
+            if active_task.plan:
+                with st.expander("📋 Architecture Implementation Plan", expanded=True):
+                    for step in active_task.plan.steps:
+                        st.markdown(f"**Step {step.step_num}**: {step.description}")
+                        st.caption(f"Target Files: `{', '.join(step.target_files)}` · Risks: *{step.risks}*")
+                    if active_task.plan.potential_risks:
+                        st.warning("⚠️ **Risk Assessment**:\n" + "\n".join(f"- {r}" for r in active_task.plan.potential_risks))
+
+            # Approval Controls if awaiting approval
+            if active_task.state == TaskState.AWAITING_APPROVAL:
+                st.info("✋ **Approval Control**: Plan generated. Review target files above before granting approval.")
+                if st.button("✅ Approve Plan & Proceed", type="primary"):
+                    active_task.state = TaskState.IMPLEMENTING
+                    st.rerun()
+
+            # Display test results
+            if active_task.test_results:
+                last_test = active_task.test_results[-1]
+                with st.expander("🧪 Test Runner Execution Telemetry", expanded=True):
+                    if last_test.passed:
+                        st.success(f"✅ Pytest PASSED in {last_test.duration_sec:.2f}s (Exit code 0)")
+                    else:
+                        st.error(f"❌ Pytest FAILED with exit code {last_test.returncode} in {last_test.duration_sec:.2f}s")
+                    st.code(last_test.stdout or last_test.stderr)
+
+            # Display logs
+            with st.expander("📜 Agent Execution Audit Logs", expanded=False):
+                for l in active_task.execution_logs:
+                    st.text(l)
+
+            # Download implementation report
+            if active_task.final_report:
+                st.download_button(
+                    "📥 Download Implementation Report (Markdown)",
+                    data=active_task.final_report,
+                    file_name=f"agent_task_{active_task.task_id}.md",
+                    mime="text/markdown",
+                    use_container_width=True,
+                )

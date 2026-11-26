@@ -53,7 +53,7 @@ def render_performance(engine: Optional[EngineResult]) -> None:
             }
             fig_util = charts.utilization_chart(
                 util_data,
-                colors={"Forwarding ON": "#00FF87", "Forwarding OFF": "#FF1744"},
+                colors={"Forwarding ON": "#10B981", "Forwarding OFF": "#EF4444"},
             )
         else:
             fig_util = charts.utilization_chart(metrics)
@@ -61,7 +61,13 @@ def render_performance(engine: Optional[EngineResult]) -> None:
 
     with col_table:
         st.markdown("### 📋 Performance Breakdown")
-        df_metrics = tables.metrics_table(metrics)
+        if engine.metrics_on and engine.metrics_off:
+            df_metrics = tables.metrics_table({
+                "Forwarding ON": engine.metrics_on,
+                "Forwarding OFF": engine.metrics_off,
+            })
+        else:
+            df_metrics = tables.metrics_table(metrics)
         show_df(df_metrics)
 
     # Detailed Slot Auditing

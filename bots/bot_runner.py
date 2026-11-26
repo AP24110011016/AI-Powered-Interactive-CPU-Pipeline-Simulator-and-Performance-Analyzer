@@ -1,9 +1,10 @@
-"""Unified Bot Runner: orchestrates TestBot, VerifierBot, DevBot, StressBot, and HazardBot."""
+"""Unified Bot Runner: orchestrates TestBot, VerifierBot, Assembly Optimization Bot, StressBot, and HazardBot."""
 
 from __future__ import annotations
 
 import json
 import time
+import traceback
 from typing import Callable, Dict, List, Optional
 
 from bots.dev_bot import run_dev_bot
@@ -25,7 +26,7 @@ BOT_REGISTRY: Dict[str, Dict[str, object]] = {
         "description": "Differential validation against reference CPU across 800 pipeline runs.",
     },
     "dev_bot": {
-        "name": "Bot 3: Full Stack Dev Bot (Scheduler & Synthesizer)",
+        "name": "Bot 3: Assembly Optimization Bot (Scheduler & Synthesizer)",
         "runner": lambda: run_dev_bot(),
         "description": "DAG topological instruction scheduler, RAW/WAR/WAW preservation, code synthesis.",
     },
@@ -43,15 +44,30 @@ BOT_REGISTRY: Dict[str, Dict[str, object]] = {
 
 
 def run_single_bot(bot_key: str) -> BotReport:
-    """Run a specific bot by key."""
+    """Run a specific bot by key with isolated exception handling."""
     if bot_key not in BOT_REGISTRY:
         raise ValueError(f"Unknown bot: {bot_key}. Available: {list(BOT_REGISTRY.keys())}")
-    runner_fn = BOT_REGISTRY[bot_key]["runner"]
-    return runner_fn()  # type: ignore
+
+    bot_info = BOT_REGISTRY[bot_key]
+    bot_name = str(bot_info.get("name", bot_key))
+    runner_fn = bot_info["runner"]
+
+    t0 = time.perf_counter()
+    try:
+        report = runner_fn()  # type: ignore
+        return report
+    except Exception as err:
+        elapsed = round((time.perf_counter() - t0) * 1000, 2)
+        error_tb = traceback.format_exc()
+        crash_report = BotReport(bot=bot_name)
+        crash_report.add("Bot Runtime Execution", False, f"Exception: {err}")
+        crash_report.failures.append(f"Bot '{bot_key}' crashed:\n{error_tb}")
+        crash_report.stats = {"runtime_ms": elapsed, "crashed": True}
+        return crash_report
 
 
 def run_all_bots() -> List[BotReport]:
-    """Execute all 5 bots in sequence and collect their reports."""
+    """Execute all 5 bots in sequence with per-bot failure isolation."""
     reports: List[BotReport] = []
     for key in BOT_REGISTRY:
         reports.append(run_single_bot(key))
@@ -80,7 +96,7 @@ def export_reports_json(reports: List[BotReport]) -> str:
 
 def export_reports_markdown(reports: List[BotReport]) -> str:
     """Format bot reports into a markdown string."""
-    lines = ["# 🤖 CPU Pipeline Intelligent Bots Test Report", ""]
+    lines = ["# 🤖 CPU PIPELINE STUDIO Intelligent Bots Test Report", ""]
     for r in reports:
         status_icon = "✅" if r.all_passed else "❌"
         lines.append(f"## {status_icon} {r.bot} ({r.passed}/{r.total} Passed)")

@@ -1,8 +1,8 @@
-"""Intelligent Multi-Bot Engineering Suite for CPU Pipeline Visualizer.
+"""Intelligent Multi-Bot Engineering Suite for CPU PIPELINE STUDIO.
 
 Bot 1 - TestBot: Scenario regression testing against textbook hand-verified programs.
 Bot 2 - VerifierBot: Differential testing against reference CPU and structural invariants.
-Bot 3 - DevBot: DAG topological scheduling, hazard optimization, and workload synthesis.
+Bot 3 - Assembly Optimization Bot: DAG topological scheduling, hazard optimization, and workload synthesis.
 Bot 4 - StressBot: Large-scale workload generation (100–5,000 instructions) and memory profiling.
 Bot 5 - HazardBot: Microarchitectural conservation law and zero double-counting audits.
 """

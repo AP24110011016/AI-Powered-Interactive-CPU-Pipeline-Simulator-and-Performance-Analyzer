@@ -1,4 +1,4 @@
-"""Top-level navigation management across the 11 functional modules."""
+"""Top-level navigation management across the 11 functional workspaces for CPU PIPELINE STUDIO."""
 
 from __future__ import annotations
 
@@ -26,17 +26,18 @@ SECTION_DESCRIPTIONS = {s[0]: s[2] for s in SECTIONS}
 
 def render_navigation() -> str:
     """Render the sidebar navigation and return the selected section key."""
+    # Product Brand Identity
     st.sidebar.markdown(
         """
-        <div style="padding: 0.6rem 0.2rem 1.2rem 0.2rem;">
-            <div style="display:flex; align-items:center; gap:0.6rem;">
-                <span style="font-size: 1.6rem; text-shadow: 0 0 15px rgba(0,242,254,0.5);">⚡</span>
+        <div style="padding: 0.5rem 0.2rem 1.1rem 0.2rem;">
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+                <span style="font-size: 1.55rem; color: #22D3EE;">⚡</span>
                 <div>
-                    <div style="font-size: 1.15rem; font-weight: 800; background: linear-gradient(135deg, #00F2FE 0%, #B026FF 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-                        CPU Pipeline
+                    <div style="font-size: 1.12rem; font-weight: 800; color: #F1F5F9; letter-spacing: -0.01em;">
+                        CPU PIPELINE STUDIO
                     </div>
-                    <div style="font-size: 0.72rem; color: #00FF87; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;">
-                        Cyber Glass Edition
+                    <div style="font-size: 0.68rem; color: #22D3EE; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;">
+                        Midnight Engineering
                     </div>
                 </div>
             </div>
@@ -65,13 +66,28 @@ def render_navigation() -> str:
     st.sidebar.markdown("---")
     st.sidebar.markdown(
         """
-        <div style="background: rgba(22, 17, 44, 0.65); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 0.8rem 0.9rem; font-size: 0.76rem; color: #CBD5E1; line-height: 1.6; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-            <div><b style="color:#00F2FE;">Architecture:</b> 5-Stage MIPS Pipelined</div>
-            <div><b style="color:#B026FF;">Unit Tests:</b> 149 / 149 Passed <span style="color:#00FF87;">●</span></div>
-            <div><b style="color:#FF007F;">Intelligent Bots:</b> 5 / 5 Verified <span style="color:#00FF87;">●</span></div>
+        <div style="background: rgba(17, 28, 46, 0.85); border: 1px solid #27364B; border-radius: 8px; padding: 0.75rem 0.85rem; font-size: 0.75rem; color: #CBD5E1; line-height: 1.6;">
+            <div><b style="color:#22D3EE;">Architecture:</b> 5-Stage MIPS Pipelined</div>
+            <div><b style="color:#A78BFA;">Unit Tests:</b> 155 / 155 Passed <span style="color:#10B981;">●</span></div>
+            <div><b style="color:#10B981;">Intelligent Bots:</b> 5 / 5 Verified <span style="color:#10B981;">●</span></div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    # Theme Settings Toggle
+    st.sidebar.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
+    current_theme = st.session_state.get("theme_mode", "midnight")
+    theme_options = ["🌙 Midnight Engineering", "☀️ Clean Light"]
+    selected_theme_label = st.sidebar.selectbox(
+        "Theme System",
+        theme_options,
+        index=0 if current_theme == "midnight" else 1,
+        label_visibility="collapsed",
+    )
+    new_theme = "midnight" if "Midnight" in selected_theme_label else "light"
+    if new_theme != current_theme:
+        st.session_state["theme_mode"] = new_theme
+        st.rerun()
 
     return selected_key

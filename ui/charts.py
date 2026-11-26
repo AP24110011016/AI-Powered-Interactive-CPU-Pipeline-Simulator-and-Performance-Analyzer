@@ -8,17 +8,20 @@ import plotly.graph_objects as go
 
 from simulator.models import STAGES, SimulationResult
 
+# Exact Pipeline Stage Colors specified in Midnight Engineering tokens:
 STAGE_COLORS: Dict[str, str] = {
-    "IF": "#00F2FE",   # Electric Neon Cyan
-    "ID": "#B026FF",   # Radiant Ultraviolet
-    "EX": "#00FF87",   # Toxic Cyber Lime / Emerald
-    "MEM": "#FF9E00",  # Solar Amber
-    "WB": "#FF007F",   # Hot Magenta / Laser Rose
+    "IF": "#3B82F6",   # Core Blue
+    "ID": "#8B5CF6",   # Deep Violet
+    "EX": "#F59E0B",   # Warm Amber
+    "MEM": "#06B6D4",  # Cyan Blue
+    "WB": "#10B981",   # Emerald Green
 }
-STALL_COLOR = "#FF1744"       # Laser Crimson (Held)
-FLUSH_COLOR = "#7928CA"       # Cyber Smoked Violet (Squashed)
-FORWARD_ON_COLOR = "#00FF87"
-FORWARD_OFF_COLOR = "#FF1744"
+STALL_COLOR = "#EF4444"       # Red
+BUBBLE_COLOR = "#64748B"      # Muted Slate
+FORWARDING_COLOR = "#22D3EE"  # Primary Cyan Accent
+FLUSH_COLOR = "#F43F5E"       # Rose Red
+FORWARD_ON_COLOR = "#10B981"  # Success Emerald
+FORWARD_OFF_COLOR = "#EF4444" # Warning Red
 
 _STAGE_CODE = {stage: number for number, stage in enumerate(STAGES, start=1)}
 _STALL_CODE = 6
@@ -104,7 +107,7 @@ def timing_diagram(
     x_values = list(range(win_start, win_end + 1))
     figure.add_trace(go.Heatmap(
         z=z, x=x_values, y=list(range(len(rows))),
-        text=text, texttemplate="%{text}", textfont=dict(color="white", size=12),
+        text=text, texttemplate="%{text}", textfont=dict(color="#F1F5F9", size=12),
         hovertext=hover, hoverinfo="text",
         colorscale=_discrete_colorscale(), zmin=0.5, zmax=len(_COLOR_BY_CODE) + 0.5,
         showscale=False, xgap=3, ygap=3, hoverongaps=False,
@@ -119,23 +122,25 @@ def timing_diagram(
             x1=highlight_cycle + 0.45,
             y0=-0.5,
             y1=len(rows) - 0.5,
-            line=dict(color="#00FF87", width=2.5),
-            fillcolor="rgba(0, 255, 135, 0.15)",
+            line=dict(color="#22D3EE", width=2.5),
+            fillcolor="rgba(34, 211, 238, 0.18)",
         ))
 
     figure.update_layout(
         title=title or None,
         height=max(220, min(800, 38 * len(rows) + 90)),
         margin=dict(l=10, r=10, t=50 if title else 40, b=10),
-        hoverlabel=dict(bgcolor="rgba(13, 10, 28, 0.95)", bordercolor="#00F2FE", font_size=12, font_family="JetBrains Mono"),
+        hoverlabel=dict(bgcolor="#111C2E", bordercolor="#22D3EE", font_size=12, font_family="JetBrains Mono"),
         xaxis=dict(
             title="Clock cycle", side="top", dtick=1 if cycle_count <= 40 else max(1, cycle_count // 20),
             tickmode="linear", tick0=win_start, fixedrange=True,
-            gridcolor="rgba(255, 255, 255, 0.05)",
+            gridcolor="rgba(39, 54, 75, 0.5)",
+            color="#94A3B8",
         ),
         yaxis=dict(tickmode="array", tickvals=list(range(len(rows))), ticktext=[dyn.label for dyn in rows],
                    autorange="reversed", fixedrange=True,
-                   gridcolor="rgba(255, 255, 255, 0.05)"),
+                   gridcolor="rgba(39, 54, 75, 0.5)",
+                   color="#94A3B8"),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         shapes=shapes,
     )
@@ -144,8 +149,13 @@ def timing_diagram(
 
 def bar_chart(labels: List[str], values: List[float], colors: List[str], title: str, y_title: str) -> go.Figure:
     figure = go.Figure(go.Bar(x=labels, y=values, marker_color=colors, text=values, textposition="outside"))
-    figure.update_layout(title=title, yaxis_title=y_title, height=340, margin=dict(l=10, r=10, t=50, b=10),
-                         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    figure.update_layout(
+        title=title, yaxis_title=y_title, height=340, margin=dict(l=10, r=10, t=50, b=10),
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#F1F5F9"),
+        xaxis=dict(gridcolor="rgba(39, 54, 75, 0.5)", color="#94A3B8"),
+        yaxis=dict(gridcolor="rgba(39, 54, 75, 0.5)", color="#94A3B8"),
+    )
     return figure
 
 
@@ -158,17 +168,17 @@ def utilization_chart(
 
     if isinstance(data, PerformanceMetrics):
         util_dict = {"Active Execution": data.stage_utilization}
-        color_dict = {"Active Execution": "#00FF87"}
+        color_dict = {"Active Execution": "#10B981"}
     elif isinstance(data, dict):
         util_dict = data
-        color_dict = colors or {"Forwarding ON": "#00FF87", "Forwarding OFF": "#FF1744"}
+        color_dict = colors or {"Forwarding ON": "#10B981", "Forwarding OFF": "#EF4444"}
     else:
         util_dict = {}
         color_dict = {}
 
     figure = go.Figure()
     for name, utilization in util_dict.items():
-        bar_color = color_dict.get(name, "#00F2FE")
+        bar_color = color_dict.get(name, "#22D3EE")
         figure.add_trace(go.Bar(
             name=name,
             x=STAGES,
@@ -180,12 +190,13 @@ def utilization_chart(
     figure.update_layout(
         barmode="group",
         title="Hardware Stage Utilization (% useful cycles)",
-        yaxis=dict(title="%", range=[0, 105], gridcolor="rgba(255, 255, 255, 0.05)"),
-        xaxis=dict(gridcolor="rgba(255, 255, 255, 0.05)"),
+        yaxis=dict(title="%", range=[0, 105], gridcolor="rgba(39, 54, 75, 0.5)", color="#94A3B8"),
+        xaxis=dict(gridcolor="rgba(39, 54, 75, 0.5)", color="#94A3B8"),
         height=340,
         margin=dict(l=10, r=10, t=50, b=10),
-        legend=dict(orientation="h", y=-0.2),
+        legend=dict(orientation="h", y=-0.2, font=dict(color="#F1F5F9")),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#F1F5F9"),
     )
     return figure

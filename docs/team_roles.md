@@ -5,57 +5,71 @@ This platform is structured across five distinct engineering responsibilities, e
 ---
 
 ### Role 1: Instruction Parser Developer
-- **Lead**: Alex Rivers (`AR`)
+- **Lead**: **REHMAN** (`RH`)
 - **Assigned Module**: `simulator/parser.py`
-- **Verification Suite**: `tests/test_parser.py` (13 tests)
+- **Verification Suite**: `tests/test_parser.py` (13 tests passed)
 - **Responsibilities**:
-  - Validates MIPS-style tokens and instruction opcodes.
-  - Resolves branch/jump label addresses.
-  - Validates signed 32-bit immediate ranges and memory offsets.
-  - Produces helpful, line-numbered syntax error messages.
+  - Tokenization and MIPS instruction validation.
+  - Register operand validation (`$1–$31`, `R0–R31`) and `R0` zero-register invariant enforcement.
+  - Signed 32-bit immediate boundary validation.
+  - Branch and jump label resolution and symbol table indexing.
+  - Clear line-numbered syntax error diagnostics and spelling suggestions.
+  - Parser regression tests and negative syntax edge-case coverage.
 
 ---
 
 ### Role 2: Pipeline Simulation Developer
-- **Lead**: Marcus Vance (`MV`)
+- **Lead**: **Likhith** (`LK`)
 - **Assigned Modules**: `simulator/pipeline.py`, `simulator/models.py`
-- **Verification Suite**: `tests/test_pipeline.py`, `tests/test_reference.py` (17 tests)
+- **Verification Suite**: `tests/test_pipeline.py`, `tests/test_reference.py` (17 tests passed)
 - **Responsibilities**:
-  - Implements the cycle-by-cycle synchronous 5-stage pipeline engine ($IF \to ID \to EX \to MEM \to WB$).
-  - Models split-phase register file timing (first-half write, second-half read).
-  - Maintains execution snapshot history.
-  - Verifies architectural parity against the unpipelined reference CPU.
+  - Five-stage cycle-by-cycle synchronous pipeline engine ($IF \to ID \to EX \to MEM \to WB$).
+  - Instruction lifecycle management, dynamic history tracking, and retired count.
+  - Cycle management and pipeline state transitions.
+  - Split-phase register file timing (first-half write, second-half read).
+  - Register and memory execution correctness.
+  - Architectural parity verification against the unpipelined reference CPU.
+  - Safe cycle cutoff bounds for infinite loop termination.
 
 ---
 
 ### Role 3: Hazard Detection Developer
-- **Lead**: Sophia Chen (`SC`)
+- **Lead**: **MANIKANTH** (`MK`)
 - **Assigned Modules**: `simulator/hazards.py`, `simulator/analytics/`
-- **Verification Suite**: `tests/test_hazards.py`, `tests/test_analytics.py`, `bots/hazard_bot.py` (76 checks)
+- **Verification Suite**: `tests/test_hazards.py`, `tests/test_analytics.py`, `bots/hazard_bot.py` (76 invariant checks passed)
 - **Responsibilities**:
-  - Detects dynamic RAW dependencies in the `ID` stage.
-  - Detects Load-Use hazards and commands stall bubbles.
-  - Enforces zero double-counting accounting and slot conservation.
+  - Dynamic RAW data hazard detection in the `ID` stage.
+  - Load-use hazard detection inserting stall bubbles into the `EX` stage.
+  - Fine-grained stall cycle vs discrete stall event accounting.
+  - Zero double-counting verification across pipeline stages and execution cycles.
+  - Slot conservation law auditing ($\text{Total Slots} = \text{Useful Slots} + \text{Bubble Slots}$).
+  - Hazard Analytics workspace telemetric data provider and event tracking.
 
 ---
 
 ### Role 4: Forwarding & Control Hazard Developer
-- **Lead**: David Kim (`DK`)
+- **Lead**: **LATHISH** (`LT`)
 - **Assigned Modules**: `simulator/forwarding.py`, control-flow branches/jumps
-- **Verification Suite**: `tests/test_forwarding.py` (6 tests)
+- **Verification Suite**: `tests/test_forwarding.py`, `tests/test_audit_and_regressions.py` (13 tests passed)
 - **Responsibilities**:
-  - Models hardware bypass paths from `EX/MEM` and `MEM/WB` latches into `EX`.
-  - Implements branch prediction policies (`predict_not_taken`, `stall`).
-  - Manages speculative instruction squashing on taken branches and jumps.
+  - Hardware forwarding paths (`EX/MEM \to EX` and `MEM/WB \to EX`) with newest-producer priority.
+  - Dynamic operand selection and forwarded value computation.
+  - Branch handling and prediction policies (`predict_not_taken`, `stall`).
+  - Jump instruction decode-stage redirection (1 wasted fetch slot).
+  - Pipeline flushing and 2-slot speculative instruction squashing.
+  - Control hazard management and forwarding regression tests.
 
 ---
 
 ### Role 5: UI & Visualization Developer
-- **Lead**: Elena Rostova (`ER`)
+- **Lead**: **MADHAN** (`MD`)
 - **Assigned Modules**: `app.py`, `ui/`
-- **Verification Suite**: `tests/test_engine_and_explainer.py` (14 tests)
+- **Verification Suite**: `tests/test_engine_and_explainer.py` (14 tests passed)
 - **Responsibilities**:
-  - Implements the 11-workspace modern engineering dashboard.
-  - Provides responsive cycle navigation decoupled from simulation runs.
-  - Renders Plotly timing diagrams with windowed fast mode.
-  - Integrates the Intelligent Multi-Bot Engineering Suite.
+  - **CPU PIPELINE STUDIO** design system and unified Midnight Engineering tokens.
+  - Instant cycle navigation (0.015ms stepping) decoupled from simulation execution.
+  - Dual-mode Plotly pipeline timing diagrams (Windowed Fast View + Full Program).
+  - Independent side-by-side Forwarding ON vs OFF comparison workspace.
+  - Microarchitectural Cycle Explainer pedagogical glass cards.
+  - Intelligent Multi-Bot Hub and Full Stack Engineering Agent workspace integration.
+  - Responsive layouts, table styling, and browser-level stability.
